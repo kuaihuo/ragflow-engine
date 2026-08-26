@@ -33,9 +33,10 @@
 #
 # Keep RAGFLOW_BASE_IMAGE on the same release as this checkout: the venv comes
 # from the image while the Python sources come from the build context. That is why
-# this branch sits on the v0.25.6 tag rather than on main -- do not rebase it onto
-# main without bumping RAGFLOW_BASE_IMAGE (and RAGFLOW_IMAGE for the executor) in
-# the same step, or the venv and the sources will be from different releases.
+# this repo is pinned to v0.25.6 rather than tracking upstream main -- do not
+# import a newer release without bumping RAGFLOW_BASE_IMAGE (and RAGFLOW_IMAGE
+# for the executor) in the same step, or the venv and the sources will be from
+# different releases.
 
 ARG RAGFLOW_BASE_IMAGE=infiniflow/ragflow:v0.25.6
 ARG WITH_CHROME=0
