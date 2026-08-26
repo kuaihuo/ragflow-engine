@@ -124,6 +124,13 @@ Two things to keep in mind when touching it:
 to it — it is per-deployment. The `MINERU_*` variables it has to carry are listed
 in the `docker-compose-api.yml` header and in `docker/README.md`.
 
+The stack's purpose is RAGFlow as a headless **engine for other platforms**:
+callers get onboarded with `docker/engine_bootstrap.sh` (user → API token →
+embedding-model copy → optional dataset, no web UI) and reach it over the shared
+`ragflow-engine` docker network at `http://ragflow-api:9380` using the
+Bearer-token `/api/v1/retrieval` and dataset endpoints. Details and the
+`REGISTER_ENABLED` caution are in `docker/README.md` ("Using it as an engine").
+
 ## Key Configuration Files
 
 - `docker/.env` - Environment variables for Docker deployment

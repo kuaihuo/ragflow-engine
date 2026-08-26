@@ -351,3 +351,56 @@ Set `WS` to raise the executor's worker count. To run more than one API replica,
 pass `--skip-db-init` to the extra replicas so they do not race on table creation.
 To also serve MCP on 9382, add `--enable-mcpserver --mcp-host=0.0.0.0` to
 `ragflow-api` and publish `${SVR_MCP_PORT}:9382` — the image only `EXPOSE`s it.
+
+#### Using it as an engine for other platforms
+
+The whole point of this stack: other platforms own their users, UI and chat;
+RAGFlow serves document parsing, indexing and retrieval over its REST API. The
+engine-facing surface is Bearer-token authenticated (`Authorization: Bearer
+ragflow-...`):
+
+- pipeline — `POST /api/v1/datasets`, `POST /api/v1/datasets/<id>/documents`,
+  `POST /api/v1/datasets/<id>/documents/parse`, chunks CRUD
+- retrieval — `POST /api/v1/retrieval` with `{"question", "dataset_ids", ...}`
+- Dify's external-knowledge protocol — `POST /api/v1/dify/retrieval`
+
+Onboard a caller without ever touching a web UI:
+
+```bash
+docker/engine_bootstrap.sh caller@example.com 'a-password' caller --dataset caller-kb
+# -> registers the user, mints the API token, copies a working embedding model
+#    into the new tenant, optionally creates the dataset, prints the token
+```
+
+The script registers via the API, logs in, and mints the token through
+`POST /api/v1/system/tokens`. The one non-API step is the embedding-model copy:
+a fresh tenant has no usable model row (the repo default points at a TEI service
+this stack does not run), and custom models can only be added through the web
+UI — so the script duplicates the `tenant_llm` row from an existing tenant. By
+default it auto-picks the embedding model backing the most datasets; override
+with `EMBED_MODEL='model@factory'`.
+
+Give the calling platform network access. The compose file attaches
+`ragflow-api` to a shared `ragflow-engine` network; attach the caller with:
+
+```bash
+docker network connect ragflow-engine <caller-container>
+# the caller then reaches the engine at http://ragflow-api:9380
+```
+
+Then retrieval from the caller is:
+
+```bash
+curl -s http://ragflow-api:9380/api/v1/retrieval \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "...", "dataset_ids": ["<dataset-id>"]}'
+```
+
+> [!CAUTION]
+> `engine_bootstrap.sh` needs `REGISTER_ENABLED=1`, but that leaves open
+> self-registration on `SVR_HTTP_PORT`. Once your callers are onboarded, set
+> `REGISTER_ENABLED=0` in [.env](./.env) and re-run
+> `docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api`. Flip it
+> back on temporarily when onboarding the next caller. Also note
+> `/api/v1/system/healthz` is unauthenticated.

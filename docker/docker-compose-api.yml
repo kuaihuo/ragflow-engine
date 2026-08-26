@@ -53,6 +53,7 @@ services:
     env_file: .env
     networks:
       - ragflow
+      - engine
     restart: unless-stopped
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -111,3 +112,11 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
+
+# Shared network for the calling platforms. Attach a caller with
+#   docker network connect ragflow-engine <container>
+# or by declaring it `external: true` in the caller's own compose file; it then
+# reaches the engine at http://ragflow-api:9380.
+networks:
+  engine:
+    name: ragflow-engine
