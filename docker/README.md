@@ -16,6 +16,8 @@
   Sets up environment for RAGFlow and its dependencies.
 - **docker-compose-base.yml**  
   Sets up environment for RAGFlow's dependencies: Elasticsearch/[Infinity](https://github.com/infiniflow/infinity), MySQL, MinIO, and Redis.
+- **docker-compose-api.yml**  
+  Split deployment: a slim API-only image plus full-image task executors, plus a MinerU API server. No web UI. See [Split deployment](#-split-deployment-api--executor--mineru).
 
 > [!CAUTION]
 > We do not actively maintain **docker-compose-CN-oc9.yml**, **docker-compose-macos.yml**, so use them at your own risk. However, you are welcome to file a pull request to improve any of them.
@@ -88,6 +90,19 @@ The [.env](./.env) file contains important environment variables for Docker.
 > - For the `nightly` edition:  
 >   - `RAGFLOW_IMAGE=swr.cn-north-4.myhuaweicloud.com/infiniflow/ragflow:nightly` or,
 >   - `RAGFLOW_IMAGE=registry.cn-hangzhou.aliyuncs.com/infiniflow/ragflow:nightly`.
+
+### MinerU
+
+Only read by **docker-compose-api.yml**. RAGFlow is purely an HTTP client of MinerU: when these are set, the API server auto-registers a `mineru-from-env-N@MinerU` OCR model that datasets can select as their `layout_recognize`.
+
+- `MINERU_APISERVER`  
+  Base URL of the MinerU API server, for example `http://mineru-api:8000`. The host has to match the `mineru-api` service name, since that is what resolves on the `ragflow` network.
+- `MINERU_BACKEND`  
+  MinerU parsing backend. Defaults to `pipeline`, which needs no separate VLM inference server.
+- `MINERU_MODEL_SOURCE`  
+  Where MinerU resolves its models. `local` reads the manifest baked into the image at build time, so nothing is downloaded at runtime.
+- `MINERU_DEVICE_MODE`  
+  `cuda` (default) or `cpu`. With `cpu`, also drop the `deploy:` block from the `mineru-api` service.
 
 ### Timezone
 
@@ -269,3 +284,70 @@ If you already have SSL certificates from another provider:
 2. Update the volume paths in `docker-compose.yml` to point to your certificate files
 3. Ensure the certificate file contains the full certificate chain
 4. Follow steps 4-5 from the Let's Encrypt guide above
+
+### 🧩 Split deployment (API + executor + MinerU)
+
+`docker-compose.yml` runs the web UI, the HTTP API and the task executors in one
+container off the full image. `docker-compose-api.yml` splits that into:
+
+| Service | Image | Role |
+| --- | --- | --- |
+| `ragflow-api` | `ragflow-api:v0.25.6` (built from `Dockerfile.api`) | HTTP API only |
+| `ragflow-executor` | `${RAGFLOW_IMAGE}` | document ingestion, embedding, data sync (`--disable-webserver`) |
+| `mineru-api` | `ragflow-mineru:2.6` (built from `Dockerfile.mineru`) | MinerU API server for PDF parsing |
+
+`Dockerfile.api` lifts the venv out of the release image and drops what only the
+executor needs: the web bundle and nginx, texlive/pandoc/ghostscript, the JDK and
+tika jar, the Infinity analyzer dictionaries, build-essential, and by default
+chrome. The deepdoc ONNX weights stay, because `FileService.parse()` runs inside
+the API process for agent file inputs, chat attachments and `code_exec`.
+
+**There is no web UI in this stack, by design** — no nginx and no web bundle, so
+only the raw API on `SVR_HTTP_PORT` is served. The admin server (9381) is absent
+too, and there is no reverse proxy in front.
+
+#### Prerequisites
+
+- The base data stores from `docker-compose-base.yml` already running
+- `MINERU_APISERVER`, `MINERU_BACKEND` and `MINERU_MODEL_SOURCE` in [.env](./.env) — see [MinerU](#mineru)
+- An NVIDIA GPU with Docker's `nvidia` runtime, or `MINERU_DEVICE_MODE=cpu` and the `deploy:` block removed from `mineru-api`
+
+#### Build and start
+
+```bash
+cd ragflow/
+docker build -f Dockerfile.api -t ragflow-api:v0.25.6 .
+docker build -f Dockerfile.mineru -t ragflow-mineru:2.6 .
+# behind the GFW, add --build-arg NEED_MIRROR=1 to both
+
+cd docker/
+docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api ragflow-executor mineru-api
+```
+
+> [!IMPORTANT]
+> Use `--no-deps`. Editing `.env` changes the `env_file` hash that Elasticsearch,
+> MinIO and Redis are keyed on, so a plain `up -d` wants to recreate the base data
+> stores.
+
+> [!CAUTION]
+> Keep `Dockerfile.api`'s `RAGFLOW_BASE_IMAGE` and the executor's `RAGFLOW_IMAGE`
+> on the same release as the checkout. The venv comes from the image while the
+> Python sources come from the build context, so mismatched releases mix a venv
+> and sources that were never tested together.
+
+#### Verify
+
+```bash
+curl -s localhost:${SVR_HTTP_PORT:-9380}/api/v1/system/healthz   # 500s if any store is unreachable
+docker exec docker-mineru-api-1 curl -fs localhost:8000/openapi.json > /dev/null && echo mineru ok
+```
+
+`/openapi.json` is exactly what RAGFlow's `MinerUParser.check_installation()`
+probes, so the container healthcheck and RAGFlow's own availability check agree.
+
+#### Scaling
+
+Set `WS` to raise the executor's worker count. To run more than one API replica,
+pass `--skip-db-init` to the extra replicas so they do not race on table creation.
+To also serve MCP on 9382, add `--enable-mcpserver --mcp-host=0.0.0.0` to
+`ragflow-api` and publish `${SVR_MCP_PORT}:9382` — the image only `EXPOSE`s it.

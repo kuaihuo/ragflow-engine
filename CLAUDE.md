@@ -96,10 +96,39 @@ docker logs -f ragflow-server
 docker build --platform linux/amd64 -f Dockerfile -t infiniflow/ragflow:nightly .
 ```
 
+### Split Deployment (this branch)
+
+This branch also carries a split stack: a slim API-only image plus full-image task
+executors plus a MinerU API server. It has **no web UI** by design — no nginx, no
+web bundle, no admin server (9381), no reverse proxy. See `docker/README.md`
+("Split deployment") for the full reference.
+
+```bash
+docker build -f Dockerfile.api -t ragflow-api:v0.25.6 .      # add --build-arg NEED_MIRROR=1 in CN
+docker build -f Dockerfile.mineru -t ragflow-mineru:2.6 .
+cd docker
+docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api ragflow-executor mineru-api
+```
+
+Two things to keep in mind when touching it:
+
+- Always pass `--no-deps`. Editing `docker/.env` changes the `env_file` hash that
+  Elasticsearch, MinIO and Redis are keyed on, so a plain `up -d` wants to recreate
+  the base data stores.
+- The branch is pinned to the `v0.25.6` tag on purpose. `Dockerfile.api` lifts the
+  venv out of `infiniflow/ragflow:v0.25.6` while the Python sources come from the
+  build context, so do not rebase onto `main` without bumping `RAGFLOW_BASE_IMAGE`
+  and the executor's `RAGFLOW_IMAGE` in the same step.
+
+`docker/.env` is tracked upstream, but this branch deliberately commits no changes
+to it — it is per-deployment. The `MINERU_*` variables it has to carry are listed
+in the `docker-compose-api.yml` header and in `docker/README.md`.
+
 ## Key Configuration Files
 
 - `docker/.env` - Environment variables for Docker deployment
 - `docker/service_conf.yaml.template` - Backend service configuration
+- `docker/docker-compose-api.yml` - Split deployment: API + executor + MinerU
 - `pyproject.toml` - Python dependencies and project configuration
 - `web/package.json` - Frontend dependencies and scripts
 
