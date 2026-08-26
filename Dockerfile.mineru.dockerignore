@@ -1,0 +1,3 @@
+# Nothing is COPYed in Dockerfile.mineru, so send an empty context instead of the
+# whole repo. BuildKit picks this file up automatically for `-f Dockerfile.mineru`.
+*

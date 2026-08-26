@@ -1,0 +1,19 @@
+# BuildKit picks this up automatically for `-f Dockerfile.api` builds, leaving the
+# main Dockerfile's context (which needs .git and web/) untouched.
+.git
+.venv
+web
+admin
+bin
+internal
+sdk
+test
+docs
+example
+tools
+helm
+*.md
+docker/ragflow-logs
+docker/.env.bak*
+**/__pycache__
+**/*.pyc

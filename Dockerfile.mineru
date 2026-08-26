@@ -1,0 +1,88 @@
+# syntax=docker/dockerfile:1
+#
+# MinerU API server, for RAGFlow's remote PDF parser.
+#
+# RAGFlow is only a *client* here: deepdoc/parser/mineru_parser.py probes
+# HEAD ${MINERU_APISERVER}/openapi.json and POSTs multipart to /file_parse,
+# expecting a zip back. So all this image owes it is `mineru-api`, MinerU's
+# FastAPI wrapper -- nothing RAGFlow-specific.
+#
+# MinerU publishes no image on Docker Hub. Upstream's docker/{china,global}
+# Dockerfiles build on top of sglang (~17GB) because they target the VLM
+# backends; docker/.env sets MINERU_BACKEND=pipeline, which uses none of that.
+# Hence the small variant: mineru[core] plus the pipeline model set.
+#
+#   docker build -f Dockerfile.mineru -t ragflow-mineru:2.6 .
+#   docker build -f Dockerfile.mineru --build-arg NEED_MIRROR=1 ...   # required here
+#   docker build -f Dockerfile.mineru --build-arg MODEL_SOURCE=huggingface ...
+#
+# NEED_MIRROR=1 is not optional on this host: plain-http apt fails signature
+# verification here (transparent proxy mangling InRelease), and deb.debian.org is
+# http by default in the deb822 sources.
+#
+# Models are baked in at build time rather than downloaded on first start, so
+# MINERU_MODEL_SOURCE=local works with no network at runtime.
+
+# Pinned to bookworm on purpose: trixie renamed libglib2.0-0 to libglib2.0-0t64,
+# so an unpinned python:3.12-slim would break the apt line below the day the tag
+# moves.
+FROM python:3.12-slim-bookworm AS production
+
+SHELL ["/bin/bash", "-c"]
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+# libgl1/libglib2.0-0: opencv, which MinerU's layout + table models use
+# curl:                the healthcheck
+#
+# The debian base ships a CA bundle, so https works out of the box -- unlike the
+# ubuntu:24.04 stage in Dockerfile.api, no cert seeding needed. The mirror switch
+# is still here because plain-http apt is broken on this host (see the
+# NEED_MIRROR comment in Dockerfile.api).
+ARG NEED_MIRROR=0
+ARG APT_MIRROR=https://mirrors.tuna.tsinghua.edu.cn/debian
+RUN set -e; \
+    if [ "$NEED_MIRROR" == "1" ]; then \
+        sed -i "s|http://deb.debian.org/debian|${APT_MIRROR}|g; s|http://security.debian.org/debian-security|${APT_MIRROR}-security|g" \
+            /etc/apt/sources.list.d/debian.sources; \
+    fi; \
+    apt-get update; \
+    apt-get install --no-install-recommends -y curl libgl1 libglib2.0-0; \
+    rm -rf /var/lib/apt/lists/*
+
+# mineru[core] is everything except the sglang/vllm accelerators: the pipeline
+# backend, vlm-transformers, and the `mineru-api` / `mineru-gradio` entrypoints.
+# torch comes from PyPI's default linux wheel, which is the CUDA build, so the
+# GPU is usable without pinning an extra index.
+#
+# PIP_INDEX_URL stays scoped to this RUN rather than becoming an ENV, so the
+# mirror choice does not leak into the running container.
+ARG PIP_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple
+ARG MINERU_VERSION=
+RUN PIP_INDEX_URL=${PIP_INDEX} \
+    pip install --no-cache-dir -U "mineru[core]${MINERU_VERSION:+==${MINERU_VERSION}}" && \
+    command -v mineru-api
+
+# ~2GB: doclayout_yolo, the MFD/MFR formula pair, the table model and the
+# torch-ported PP-OCR weights. modelscope by default -- it is reachable from
+# here and does not rate-limit; -s huggingface for outside CN.
+ARG MODEL_SOURCE=modelscope
+RUN set -e; \
+    mineru-models-download --source "${MODEL_SOURCE}" --model_type pipeline; \
+    test -s /root/mineru.json
+
+# MINERU_MODEL_SOURCE=local makes mineru resolve models through the
+# /root/mineru.json written above instead of hitting the network.
+ENV MINERU_MODEL_SOURCE=local \
+    MINERU_DEVICE_MODE=cuda
+
+EXPOSE 8000
+
+# /openapi.json is exactly what RAGFlow's check_installation() probes, so this
+# healthcheck and RAGFlow's availability check agree by construction.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=5 \
+    CMD curl -fs http://127.0.0.1:8000/openapi.json || exit 1
+
+ENTRYPOINT ["mineru-api"]
+CMD ["--host", "0.0.0.0", "--port", "8000"]

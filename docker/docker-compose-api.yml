@@ -1,0 +1,108 @@
+# Split deployment: API server (slim image) + task executors (full image), plus a
+# MinerU API server for PDF parsing.
+#
+# The API server handles HTTP only; bulk document ingestion, embedding and data
+# sync run in the executor containers, which need the full image (tika/JDK,
+# texlive, ...). MinerU is a separate service because RAGFlow only ever talks to
+# it over HTTP -- see the mineru-api service below.
+#
+#   docker build -f ../Dockerfile.api -t ragflow-api:v0.25.6 ..
+#   docker build -f ../Dockerfile.mineru -t ragflow-mineru:2.6 ..
+#   docker compose -f docker-compose-api.yml up -d
+#
+# There is no web UI in this stack, by design: no nginx and no web bundle. The
+# raw API is exposed on ${SVR_HTTP_PORT}, bound to every interface so external
+# clients can reach it -- there is deliberately no reverse proxy in front. The
+# admin server (9381) is deliberately absent too; entrypoint_api.sh has no flag
+# for it.
+#
+# Note that `up -d` without --no-deps will recreate es01/minio/redis whenever
+# docker/.env has changed, since they take it as env_file. Prefer:
+#   docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api ragflow-executor mineru-api
+#
+# docker/.env is deliberately not part of this change -- it is per-deployment.
+# On top of the upstream defaults this stack needs the MinerU client config
+# appended to it:
+#
+#   MINERU_APISERVER=http://mineru-api:8000
+#   MINERU_BACKEND=pipeline
+#   MINERU_MODEL_SOURCE=local
+#
+# Everything else here either comes from upstream's .env unchanged or has a
+# default above (RAGFLOW_API_IMAGE, MINERU_IMAGE, MINERU_PORT,
+# MINERU_DEVICE_MODE).
+include:
+  - ./docker-compose-base.yml
+
+services:
+  ragflow-api:
+    depends_on:
+      mysql:
+        condition: service_healthy
+    image: ${RAGFLOW_API_IMAGE:-ragflow-api:v0.25.6}
+    # Add --enable-mcpserver --mcp-host=0.0.0.0 to also serve MCP on 9382, plus
+    # `- ${SVR_MCP_PORT}:9382` under ports: below -- the image only EXPOSEs it.
+    # Scale beyond one replica with --skip-db-init on the extra replicas so
+    # they do not race on table creation.
+    ports:
+      - ${SVR_HTTP_PORT}:9380
+    volumes:
+      - ./ragflow-logs:/ragflow/logs
+      - ./service_conf.yaml.template:/ragflow/conf/service_conf.yaml.template
+      - ./entrypoint_api.sh:/ragflow/entrypoint_api.sh
+    env_file: .env
+    networks:
+      - ragflow
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  ragflow-executor:
+    depends_on:
+      ragflow-api:
+        condition: service_started
+    image: ${RAGFLOW_IMAGE}
+    command:
+      - --disable-webserver
+      - --workers=${WS:-1}
+    volumes:
+      - ./ragflow-logs:/ragflow/logs
+      - ./service_conf.yaml.template:/ragflow/conf/service_conf.yaml.template
+      - ./entrypoint.sh:/ragflow/entrypoint.sh
+    env_file: .env
+    networks:
+      - ragflow
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # The service name has to stay `mineru-api`: docker/.env points RAGFlow at
+  # http://mineru-api:8000, and that name is what resolves on the ragflow
+  # network. Both ragflow-executor (dataset ingestion) and ragflow-api (agent
+  # file inputs, chat attachments) reach it from there.
+  #
+  # No env_file: .env here -- this is not a RAGFlow container, and the MINERU_*
+  # vars in .env are the *client* half of the config. MINERU_MODEL_SOURCE is the
+  # exception; it is a MinerU-side variable that RAGFlow ignores (it is absent
+  # from common/constants.py's MINERU_ENV_KEYS), so it is read from .env here.
+  #
+  # Drop the `deploy:` block and set MINERU_DEVICE_MODE=cpu to run without a GPU.
+  mineru-api:
+    image: ${MINERU_IMAGE:-ragflow-mineru:2.6}
+    # Published only for poking at /docs from the host; RAGFlow does not use it.
+    ports:
+      - ${MINERU_PORT:-127.0.0.1:8000}:8000
+    environment:
+      - MINERU_MODEL_SOURCE=${MINERU_MODEL_SOURCE:-local}
+      - MINERU_DEVICE_MODE=${MINERU_DEVICE_MODE:-cuda}
+    shm_size: 2gb
+    networks:
+      - ragflow
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

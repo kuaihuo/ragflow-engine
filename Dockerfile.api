@@ -1,0 +1,161 @@
+# syntax=docker/dockerfile:1
+#
+# API-only RAGFlow image.
+#
+# `api/` cannot be packaged on its own -- it imports common/, rag/, agent/,
+# memory/ and deepdoc/ directly -- so this splits by *responsibility* instead:
+# the image carries everything the API server imports and nothing that only the
+# task executor needs. Dropped vs the release image: the web bundle + nginx,
+# texlive/pandoc/ghostscript, the JDK + tika jar, the Infinity server-side
+# analyzer dictionaries, build-essential, and (by default) chrome. Bulk document
+# ingestion stays in the task executor, which keeps running the full
+# infiniflow/ragflow image.
+#
+# The deepdoc ONNX weights ARE kept: FileService.parse() runs inside the API
+# process (agent file inputs via agent/canvas.py, agent/tools/code_exec.py, and
+# chat attachments) and lazily imports rag.app.picture, whose module body is
+# `ocr = OCR()`. Without the weights those three paths fail at import.
+#
+# Dropping the JDK + tika jar costs those same three paths legacy `.doc` files
+# and the `.ppt`/`.pptx` fallback that runs when python-pptx fails: rag/app/
+# {book,laws,one,presentation}.py import tika lazily inside a try/except and
+# degrade with a callback warning, so this is a narrower failure than the OCR one
+# -- no import breaks. Dataset ingestion is unaffected; it runs in the executor,
+# which has tika.
+#
+# The venv is lifted out of the release image rather than rebuilt, so no
+# infiniflow/ragflow_deps mount and no npm build are involved.
+#
+#   docker build -f Dockerfile.api -t ragflow-api:v0.25.6 .
+#   docker build -f Dockerfile.api --build-arg NEED_MIRROR=1 ... # CN apt mirror
+#   docker build -f Dockerfile.api --build-arg NEED_MIRROR=1 --build-arg APT_MIRROR=https://mirrors.aliyun.com/ubuntu ...
+#   docker build -f Dockerfile.api --build-arg WITH_CHROME=1 ... # keep /v1/document/web_crawl
+#
+# Keep RAGFLOW_BASE_IMAGE on the same release as this checkout: the venv comes
+# from the image while the Python sources come from the build context.
+
+ARG RAGFLOW_BASE_IMAGE=infiniflow/ragflow:v0.25.6
+ARG WITH_CHROME=0
+
+FROM ${RAGFLOW_BASE_IMAGE} AS src
+
+# runtime stage: OS libraries the API server's import graph links against
+FROM ubuntu:24.04 AS runtime
+USER root
+SHELL ["/bin/bash", "-c"]
+
+ARG NEED_MIRROR=0
+ARG APT_MIRROR=https://mirrors.tuna.tsinghua.edu.cn/ubuntu
+ARG WITH_ODBC=0
+ENV DEBIAN_FRONTEND=noninteractive
+
+# ubuntu:24.04 ships no CA bundle, so an https mirror is unreachable until
+# ca-certificates is installed -- and installing it over plain http fails on any
+# network with a transparent proxy that mangles InRelease ("Clearsigned file
+# isn't valid, got 'NOSPLIT'"). Seeding the release image's bundle first breaks
+# that cycle and keeps NEED_MIRROR=1 on https.
+COPY --from=src /etc/ssl/certs /etc/ssl/certs
+COPY --from=src /usr/share/ca-certificates /usr/share/ca-certificates
+
+# libglib2.0-0t64 libgl1 libglx-mesa0: opencv (pulled in via deepdoc.vision)
+# libgomp1:                           onnxruntime, xgboost, scikit-learn
+# libicu74:                           infinity-sdk
+# unixodbc:                           only for the SQL Server data source / ExeSQL
+#
+# set -e, because the trailing `rm` would otherwise swallow a failed apt and
+# yield an image that only breaks later, at `import cv2`. The final ldconfig
+# check is the post-condition: no libGL, no build.
+RUN set -e; \
+    if [ "$NEED_MIRROR" == "1" ]; then \
+        sed -i "s|http://archive.ubuntu.com/ubuntu|${APT_MIRROR}|g; s|http://security.ubuntu.com/ubuntu|${APT_MIRROR}|g" /etc/apt/sources.list.d/ubuntu.sources; \
+    fi; \
+    apt update; \
+    apt --no-install-recommends install -y \
+        ca-certificates curl tzdata \
+        libglib2.0-0t64 libgl1 libglx-mesa0 libgomp1 libicu74; \
+    if [ "$WITH_ODBC" == "1" ]; then apt --no-install-recommends install -y unixodbc; fi; \
+    rm -rf /var/lib/apt/lists/*; \
+    ldconfig -p | grep -q 'libGL\.so\.1'
+
+# libssl 1.1 is installed from a .deb in the release image; some wheels still link it
+COPY --from=src /usr/lib/x86_64-linux-gnu/libssl.so.1.1 /usr/lib/x86_64-linux-gnu/libcrypto.so.1.1 /usr/lib/x86_64-linux-gnu/
+
+# rag.nlp.rag_tokenizer is infinity-sdk's tokenizer and reads its dictionary from
+# here at import time. Only resource/rag is needed client-side -- mecab, wordnet,
+# jieba, ik and opencc are the Infinity *server*'s analyzers (~183MB).
+COPY --from=src /usr/share/infinity/resource/rag /usr/share/infinity/resource/rag
+
+# preloaded so api/validation.py's nltk.download() is a no-op instead of a network call
+COPY --from=src /root/nltk_data /root/nltk_data
+
+# copied before the sources so editing Python does not re-copy 3.6GB
+ENV VIRTUAL_ENV=/ragflow/.venv
+# uv put the interpreter outside the venv (.venv/bin/python is an absolute
+# symlink into it and pyvenv.cfg's `home` points there), so the venv on its own
+# is a dangling link -- the interpreter has to come along. 101MB.
+COPY --from=src /root/.local/share/uv/python /root/.local/share/uv/python
+COPY --from=src ${VIRTUAL_ENV} ${VIRTUAL_ENV}
+
+# COPY cannot be made conditional, so select the chrome variant by build arg
+FROM runtime AS chrome-0
+
+FROM runtime AS chrome-1
+RUN apt update && \
+    apt --no-install-recommends install -y \
+        libatk-bridge2.0-0t64 libnss3 libgbm1 libasound2t64 libxkbcommon0 \
+        libpango-1.0-0 libcairo2 fonts-freefont-ttf fonts-noto-cjk xdg-utils && \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=src /opt/chrome /opt/chrome
+COPY --from=src /usr/local/bin/chromedriver /usr/local/bin/chromedriver
+RUN ln -sf /opt/chrome/chrome /usr/local/bin/chrome
+
+# production stage
+FROM chrome-${WITH_CHROME} AS production
+USER root
+
+WORKDIR /ragflow
+
+COPY --from=src /ragflow/VERSION /ragflow/VERSION
+# common/token_utils.py points TIKTOKEN_CACHE_DIR at /ragflow; this is the
+# sha1-named cache entry for cl100k_base, without it tiktoken fetches over HTTP
+COPY --from=src /ragflow/9b5ad71b2ce5302211f9c61530b329a4922fc6a4 /ragflow/
+
+# deepdoc ONNX weights (322MB). Downloaded from infiniflow/ragflow_deps during
+# the release build, so they are absent from this build context's rag/res/ --
+# they have to come from the image. Placed before `COPY rag rag` so editing
+# Python does not re-copy them; COPY merges into the existing directory rather
+# than replacing it, so rag/res/deepdoc survives that later COPY.
+COPY --from=src /ragflow/rag/res/deepdoc /ragflow/rag/res/deepdoc
+
+# every top-level package the API server's import graph reaches
+COPY api api
+COPY common common
+COPY conf conf
+COPY rag rag
+COPY agent agent
+COPY memory memory
+COPY deepdoc deepdoc
+COPY mcp mcp
+COPY pyproject.toml uv.lock ./
+
+COPY docker/service_conf.yaml.template ./conf/service_conf.yaml.template
+COPY docker/entrypoint_api.sh ./
+RUN chmod +x ./entrypoint_api.sh
+
+ENV PATH="${VIRTUAL_ENV}/bin:${PATH}" \
+    PYTHONPATH=/ragflow/ \
+    PYTHONDONTWRITEBYTECODE=1 \
+    DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 \
+    LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/ \
+    NLTK_DATA=/root/nltk_data \
+    LITELLM_LOCAL_MODEL_COST_MAP=True
+
+EXPOSE 9380 9382
+
+# /api/v1/system/healthz is the only health route; it 500s when mysql, the doc
+# engine, redis or minio is unreachable, so "unhealthy" here means a dependency
+# is down, not necessarily this process. Nothing restarts on it.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=5 \
+    CMD curl -fs http://127.0.0.1:9380/api/v1/system/healthz || exit 1
+
+ENTRYPOINT ["./entrypoint_api.sh"]
