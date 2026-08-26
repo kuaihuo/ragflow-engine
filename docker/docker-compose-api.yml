@@ -87,6 +87,11 @@ services:
   # from common/constants.py's MINERU_ENV_KEYS), so it is read from .env here.
   #
   # Drop the `deploy:` block and set MINERU_DEVICE_MODE=cpu to run without a GPU.
+  #
+  # Because this listens on 0.0.0.0, MinerU disables the *-http-client backends
+  # and the server_url input by default (it would let callers pick a remote
+  # inference endpoint -- SSRF). Irrelevant at MINERU_BACKEND=pipeline; switching
+  # RAGFlow to vlm-http-client would need that policy relaxed here.
   mineru-api:
     image: ${MINERU_IMAGE:-ragflow-mineru:2.6}
     # Published only for poking at /docs from the host; RAGFlow does not use it.

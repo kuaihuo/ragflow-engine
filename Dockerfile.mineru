@@ -10,7 +10,9 @@
 # MinerU publishes no image on Docker Hub. Upstream's docker/{china,global}
 # Dockerfiles build on top of sglang (~17GB) because they target the VLM
 # backends; docker/.env sets MINERU_BACKEND=pipeline, which uses none of that.
-# Hence the small variant: mineru[core] plus the pipeline model set.
+# Hence the small variant: mineru[core] plus the pipeline model set. Built size is
+# 14.2GB, most of it torch's CUDA wheel set -- smaller than the sglang bases, but
+# not small.
 #
 #   docker build -f Dockerfile.mineru -t ragflow-mineru:2.6 .
 #   docker build -f Dockerfile.mineru --build-arg NEED_MIRROR=1 ...   # required here
