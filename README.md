@@ -1,3 +1,22 @@
+# ragflow-engine
+
+A headless RAG engine build derived from [RAGFlow](https://github.com/infiniflow/ragflow) v0.25.6.
+
+RAGFlow runs as a middleware service: other platforms own their users, UI and
+chat, and call this engine over its REST API for document parsing, indexing and
+retrieval (`/api/v1/retrieval`, dataset/document/chunk endpoints, Bearer-token
+auth). Deployed as a slim API image plus full-image task executors plus a MinerU
+API server — no web UI, no nginx, no admin server.
+
+- Deployment reference: [`docker/README.md`](./docker/README.md) — "Split deployment" and "Using it as an engine for other platforms"
+- Caller onboarding: [`docker/engine_bootstrap.sh`](./docker/engine_bootstrap.sh)
+- Pinned to upstream `v0.25.6` on purpose: the slim image lifts its venv out of
+  `infiniflow/ragflow:v0.25.6` while the Python sources come from this checkout
+
+Everything below is the upstream RAGFlow README, kept for reference.
+
+---
+
 <div align="center">
 <a href="https://cloud.ragflow.io/">
 <img src="web/src/assets/logo-with-text.svg" width="520" alt="ragflow logo">
