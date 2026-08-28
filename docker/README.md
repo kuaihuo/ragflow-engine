@@ -17,7 +17,7 @@
 - **docker-compose-base.yml**  
   Sets up environment for RAGFlow's dependencies: Elasticsearch/[Infinity](https://github.com/infiniflow/infinity), MySQL, MinIO, and Redis.
 - **docker-compose-api.yml**  
-  Split deployment: a slim API-only image plus full-image task executors, plus a MinerU API server. No web UI. See [Split deployment](#-split-deployment-api--executor--mineru).
+  Split deployment: a slim API image with in-container task executors, plus a MinerU API server. No web UI. See [Split deployment](#-split-deployment-api-with-executors--mineru).
 
 > [!CAUTION]
 > We do not actively maintain **docker-compose-CN-oc9.yml**, **docker-compose-macos.yml**, so use them at your own risk. However, you are welcome to file a pull request to improve any of them.
@@ -285,22 +285,30 @@ If you already have SSL certificates from another provider:
 3. Ensure the certificate file contains the full certificate chain
 4. Follow steps 4-5 from the Let's Encrypt guide above
 
-### 🧩 Split deployment (API + executor + MinerU)
+### 🧩 Split deployment (API with executors + MinerU)
 
 `docker-compose.yml` runs the web UI, the HTTP API and the task executors in one
 container off the full image. `docker-compose-api.yml` splits that into:
 
 | Service | Image | Role |
 | --- | --- | --- |
-| `ragflow-api` | `ragflow-api:v0.25.6` (built from `Dockerfile.api`) | HTTP API only |
-| `ragflow-executor` | `${RAGFLOW_IMAGE}` | document ingestion, embedding, data sync (`--disable-webserver`) |
+| `ragflow-api` | `ragflow-api:v0.25.6` (built from `Dockerfile.api`) | HTTP API plus `WS` (default 1) in-container task executors |
 | `mineru-api` | `ragflow-mineru:2.6` (built from `Dockerfile.mineru`) | MinerU API server for PDF parsing |
 
 `Dockerfile.api` lifts the venv out of the release image and drops what only the
-executor needs: the web bundle and nginx, texlive/pandoc/ghostscript, the JDK and
+full image needs: the web bundle and nginx, texlive/pandoc/ghostscript, the JDK and
 tika jar, the Infinity analyzer dictionaries, build-essential, and by default
 chrome. The deepdoc ONNX weights stay, because `FileService.parse()` runs inside
 the API process for agent file inputs, chat attachments and `code_exec`.
+
+Running the executors in the slim image trades away the dropped tools: legacy
+`.doc` and the `.ppt`/`.pptx` fallback (tika) and `web_crawl` (chrome) degrade
+with a warning instead of working. Standard parsers — naive, paper, book,
+tables, MinerU-routed PDFs — are unaffected, since torch and the deepdoc weights
+are in the image. If a workload needs the full toolset or more parsing
+throughput than the API container should carry, run executor containers from
+`${RAGFLOW_IMAGE}` (`entrypoint.sh --disable-webserver`) alongside this stack;
+the Redis consumer group distributes the tasks across all executors.
 
 **There is no web UI in this stack, by design** — no nginx and no web bundle, so
 only the raw API on `SVR_HTTP_PORT` is served. The admin server (9381) is absent
@@ -321,7 +329,7 @@ docker build -f Dockerfile.mineru -t ragflow-mineru:2.6 .
 # behind the GFW, add --build-arg NEED_MIRROR=1 to both
 
 cd docker/
-docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api ragflow-executor mineru-api
+docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api mineru-api
 ```
 
 > [!IMPORTANT]
@@ -330,8 +338,9 @@ docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api ragflow-exe
 > stores.
 
 > [!CAUTION]
-> Keep `Dockerfile.api`'s `RAGFLOW_BASE_IMAGE` and the executor's `RAGFLOW_IMAGE`
-> on the same release as the checkout. The venv comes from the image while the
+> Keep `Dockerfile.api`'s `RAGFLOW_BASE_IMAGE` on the same release as the
+> checkout (and `${RAGFLOW_IMAGE}` too, if you add full-image executor
+> containers). The venv comes from the image while the
 > Python sources come from the build context, so mismatched releases mix a venv
 > and sources that were never tested together.
 
@@ -347,10 +356,12 @@ probes, so the container healthcheck and RAGFlow's own availability check agree.
 
 #### Scaling
 
-Set `WS` to raise the executor's worker count. To run more than one API replica,
-pass `--skip-db-init` to the extra replicas so they do not race on table creation.
-To also serve MCP on 9382, add `--enable-mcpserver --mcp-host=0.0.0.0` to
-`ragflow-api` and publish `${SVR_MCP_PORT}:9382` — the image only `EXPOSE`s it.
+Set `WS` to raise the API container's task-executor worker count (`WS=0` runs
+none — ingestion then needs full-image executor containers). To run more than
+one API replica, pass `--skip-db-init` to the extra replicas so they do not
+race on table creation. To also serve MCP on 9382, add
+`--enable-mcpserver --mcp-host=0.0.0.0` to `ragflow-api` and publish
+`${SVR_MCP_PORT}:9382` — the image only `EXPOSE`s it.
 
 #### Using it as an engine for other platforms
 

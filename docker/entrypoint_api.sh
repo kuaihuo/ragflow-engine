@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 
-# Entrypoint for the API-only image (Dockerfile.api). Starts nothing but
-# api/ragflow_server.py -- no nginx, no task executor, no data sync. Those live
-# in containers running the full image with --disable-webserver.
+# Entrypoint for the API-only image (Dockerfile.api). Starts api/ragflow_server.py,
+# and optionally task executor workers in the same container (--workers=N). The
+# slim image carries the venv and the deepdoc ONNX weights, so the standard
+# parsers work in-process; what it lacks vs the full image -- tika (legacy
+# .doc / .ppt fallback), texlive, chrome -- degrades with a warning instead of
+# breaking. No nginx, no data sync. Those still live in full-image containers
+# if you need them.
 
 set -e
 
@@ -13,22 +17,26 @@ cat /ragflow/VERSION
 # Usage and command-line argument parsing
 # -----------------------------------------------------------------------------
 function usage() {
-    echo "Usage: $0 [--init-superuser] [--skip-db-init] [--enable-mcpserver]"
+    echo "Usage: $0 [--init-superuser] [--skip-db-init] [--enable-mcpserver] [--workers=<num>]"
     echo
     echo "  --init-superuser                Initializes the superuser."
     echo "  --skip-db-init                  Skips table creation (for extra replicas)."
     echo "  --enable-mcpserver              Enables the MCP server alongside the API server."
+    echo "  --workers=<num>                 Also run <num> task executor(s) in this container"
+    echo "                                  (default 0 -- executor duties stay external)."
     echo
     echo "Examples:"
     echo "  $0"
     echo "  $0 --skip-db-init"
     echo "  $0 --enable-mcpserver --mcp-host=0.0.0.0"
+    echo "  $0 --workers=1"
     exit 1
 }
 
 INIT_SUPERUSER_ARGS="" # Default to not initialize superuser
 SKIP_DB_INIT=${SKIP_DB_INIT:-0}
 ENABLE_MCP_SERVER=0
+WORKERS=0
 
 MCP_HOST="127.0.0.1"
 MCP_PORT=9382
@@ -53,6 +61,10 @@ for arg in "$@"; do
       ;;
     --enable-mcpserver)
       ENABLE_MCP_SERVER=1
+      shift
+      ;;
+    --workers=*)
+      WORKERS="${arg#*=}"
       shift
       ;;
     --mcp-host=*)
@@ -152,6 +164,29 @@ function start_mcp_server() {
         "${MCP_JSON_RESPONSE_FLAG}" &
 }
 
+# Mirrors task_exe() in docker/entrypoint.sh: one while-true loop per worker so
+# a crashed executor restarts without taking the API server down. No jemalloc
+# LD_PRELOAD -- the slim image does not ship it; parsing-heavy tenants should
+# stay on full-image executor containers instead. Docker container hostnames
+# are short and unique, so they serve as the host id in the consumer name.
+function start_task_executors() {
+    local host_id
+    host_id="$(hostname)"
+    if [[ ${#host_id} -gt 32 ]]; then
+        host_id="$(echo -n "${host_id}" | md5sum | cut -d' ' -f1)"
+    fi
+    for (( i=0; i<WORKERS; i++ ))
+    do
+        echo "Starting task executor ${host_id}_${i}..."
+        (
+            while true; do
+                "$PY" rag/svr/task_executor.py "${host_id}_${i}"
+                sleep 1
+            done
+        ) &
+    done
+}
+
 # -----------------------------------------------------------------------------
 # Start the API server
 # -----------------------------------------------------------------------------
@@ -161,7 +196,13 @@ if [[ "${ENABLE_MCP_SERVER}" -eq 1 ]]; then
     start_mcp_server
 fi
 
+if [[ "${WORKERS}" -gt 0 ]]; then
+    start_task_executors
+fi
+
 # exec, so the server owns PID 1: signals reach it and a crash exits the
-# container instead of being papered over by a retry loop
+# container instead of being papered over by a retry loop. Executor workers are
+# children of this shell-turned-server: they stop with the container, and any
+# in-flight task is recovered from the Redis pending list after restart.
 echo "Starting RAGFlow python server..."
 exec "$PY" api/ragflow_server.py ${INIT_SUPERUSER_ARGS}

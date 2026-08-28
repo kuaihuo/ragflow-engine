@@ -98,16 +98,17 @@ docker build --platform linux/amd64 -f Dockerfile -t infiniflow/ragflow:nightly 
 
 ### Split Deployment (this repo)
 
-This repo carries a split stack: a slim API-only image plus full-image task
-executors plus a MinerU API server. It has **no web UI** by design — no nginx, no
-web bundle, no admin server (9381), no reverse proxy. See `docker/README.md`
-("Split deployment") for the full reference.
+This repo carries a split stack: a slim API image that also runs the task
+executors in-container (`--workers`, default 1), plus a MinerU API server. It has
+**no web UI** by design — no nginx, no web bundle, no admin server (9381), no
+reverse proxy. See `docker/README.md` ("Split deployment") for the full
+reference.
 
 ```bash
 docker build -f Dockerfile.api -t ragflow-api:v0.25.6 .      # add --build-arg NEED_MIRROR=1 in CN
 docker build -f Dockerfile.mineru -t ragflow-mineru:2.6 .
 cd docker
-docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api ragflow-executor mineru-api
+docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api mineru-api
 ```
 
 Two things to keep in mind when touching it:
@@ -118,7 +119,8 @@ Two things to keep in mind when touching it:
 - The repo is pinned to upstream `v0.25.6` on purpose. `Dockerfile.api` lifts the
   venv out of `infiniflow/ragflow:v0.25.6` while the Python sources come from the
   build context, so do not import a newer upstream release without bumping
-  `RAGFLOW_BASE_IMAGE` and the executor's `RAGFLOW_IMAGE` in the same step.
+  `RAGFLOW_BASE_IMAGE` (and `RAGFLOW_IMAGE` for any full-image executor
+  containers) in the same step.
 
 `docker/.env` is tracked upstream, but this repo deliberately commits no changes
 to it — it is per-deployment. The `MINERU_*` variables it has to carry are listed
@@ -135,7 +137,7 @@ Bearer-token `/api/v1/retrieval` and dataset endpoints. Details and the
 
 - `docker/.env` - Environment variables for Docker deployment
 - `docker/service_conf.yaml.template` - Backend service configuration
-- `docker/docker-compose-api.yml` - Split deployment: API + executor + MinerU
+- `docker/docker-compose-api.yml` - Split deployment: API (with in-container executors) + MinerU
 - `pyproject.toml` - Python dependencies and project configuration
 - `web/package.json` - Frontend dependencies and scripts
 

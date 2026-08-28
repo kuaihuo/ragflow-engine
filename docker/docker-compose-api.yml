@@ -1,10 +1,15 @@
-# Split deployment: API server (slim image) + task executors (full image), plus a
-# MinerU API server for PDF parsing.
+# Split deployment: a slim API image (HTTP + in-container task executors), plus
+# a MinerU API server for PDF parsing.
 #
-# The API server handles HTTP only; bulk document ingestion, embedding and data
-# sync run in the executor containers, which need the full image (tika/JDK,
-# texlive, ...). MinerU is a separate service because RAGFlow only ever talks to
-# it over HTTP -- see the mineru-api service below.
+# The API container also runs the task executors (--workers, default 1): the
+# slim image carries the venv (torch included) and the deepdoc ONNX weights, so
+# standard parsing works in-process. What the slim image lacks vs the full
+# release image -- tika (legacy .doc / .ppt fallback), texlive, chrome
+# (web_crawl) -- degrades with a warning instead of failing. If a tenant needs
+# those or parsing load grows, run executor containers from the full image
+# (docker/entrypoint.sh --disable-webserver) alongside this stack; the Redis
+# consumer group takes care of distribution. MinerU is a separate service
+# because RAGFlow only ever talks to it over HTTP -- see mineru-api below.
 #
 #   docker build -f ../Dockerfile.api -t ragflow-api:v0.25.6 ..
 #   docker build -f ../Dockerfile.mineru -t ragflow-mineru:2.6 ..
@@ -18,7 +23,7 @@
 #
 # Note that `up -d` without --no-deps will recreate es01/minio/redis whenever
 # docker/.env has changed, since they take it as env_file. Prefer:
-#   docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api ragflow-executor mineru-api
+#   docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api mineru-api
 #
 # docker/.env is deliberately not part of this change -- it is per-deployment.
 # On top of the upstream defaults this stack needs the MinerU client config
@@ -40,10 +45,14 @@ services:
       mysql:
         condition: service_healthy
     image: ${RAGFLOW_API_IMAGE:-ragflow-api:v0.25.6}
-    # Add --enable-mcpserver --mcp-host=0.0.0.0 to also serve MCP on 9382, plus
+    # WS task executors run alongside the API server in this container (0 = none,
+    # ingestion then needs full-image executor containers). Add
+    # --enable-mcpserver --mcp-host=0.0.0.0 to also serve MCP on 9382, plus
     # `- ${SVR_MCP_PORT}:9382` under ports: below -- the image only EXPOSEs it.
     # Scale beyond one replica with --skip-db-init on the extra replicas so
     # they do not race on table creation.
+    command:
+      - --workers=${WS:-1}
     ports:
       - ${SVR_HTTP_PORT}:9380
     volumes:
@@ -58,29 +67,11 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
-  ragflow-executor:
-    depends_on:
-      ragflow-api:
-        condition: service_started
-    image: ${RAGFLOW_IMAGE}
-    command:
-      - --disable-webserver
-      - --workers=${WS:-1}
-    volumes:
-      - ./ragflow-logs:/ragflow/logs
-      - ./service_conf.yaml.template:/ragflow/conf/service_conf.yaml.template
-      - ./entrypoint.sh:/ragflow/entrypoint.sh
-    env_file: .env
-    networks:
-      - ragflow
-    restart: unless-stopped
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-
   # The service name has to stay `mineru-api`: docker/.env points RAGFlow at
   # http://mineru-api:8000, and that name is what resolves on the ragflow
-  # network. Both ragflow-executor (dataset ingestion) and ragflow-api (agent
-  # file inputs, chat attachments) reach it from there.
+  # network. Both the API container's task executors (dataset ingestion) and
+  # ragflow-api itself (agent file inputs, chat attachments) reach it from
+  # there.
   #
   # No env_file: .env here -- this is not a RAGFlow container, and the MINERU_*
   # vars in .env are the *client* half of the config. MINERU_MODEL_SOURCE is the
