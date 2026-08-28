@@ -365,6 +365,11 @@ race on table creation. To also serve MCP on 9382, add
 
 #### Using it as an engine for other platforms
 
+The caller-facing operations guide (onboarding, upload/parse/retrieval
+walkthrough, status codes, troubleshooting) is Part II of the repo
+[README](../README.md) (English) / [README_zh](../README_zh.md) (中文) —
+hand that to calling-platform teams instead of this file.
+
 The whole point of this stack: other platforms own their users, UI and chat;
 RAGFlow serves document parsing, indexing and retrieval over its REST API. The
 engine-facing surface is Bearer-token authenticated (`Authorization: Bearer

@@ -1,432 +1,392 @@
-<div align="center">
-<a href="https://cloud.ragflow.io/">
-<img src="web/src/assets/logo-with-text.svg" width="350" alt="ragflow logo">
-</a>
-</div>
-
-<p align="center">
-  <a href="./README.md"><img alt="README in English" src="https://img.shields.io/badge/English-DFE0E5"></a>
-  <a href="./README_zh.md"><img alt="简体中文版自述文件" src="https://img.shields.io/badge/简体中文-DBEDFA"></a>
-  <a href="./README_tzh.md"><img alt="繁體版中文自述文件" src="https://img.shields.io/badge/繁體中文-DFE0E5"></a>
-  <a href="./README_ja.md"><img alt="日本語のREADME" src="https://img.shields.io/badge/日本語-DFE0E5"></a>
-  <a href="./README_ko.md"><img alt="한국어" src="https://img.shields.io/badge/한국어-DFE0E5"></a>
-  <a href="./README_fr.md"><img alt="README en Français" src="https://img.shields.io/badge/Français-DFE0E5"></a>
-  <a href="./README_id.md"><img alt="Bahasa Indonesia" src="https://img.shields.io/badge/Bahasa Indonesia-DFE0E5"></a>
-  <a href="./README_pt_br.md"><img alt="Português(Brasil)" src="https://img.shields.io/badge/Português(Brasil)-DFE0E5"></a>
-  <a href="./README_ar.md"><img alt="README in Arabic" src="https://img.shields.io/badge/Arabic-DFE0E5"></a>
-  <a href="./README_tr.md"><img alt="Türkçe README" src="https://img.shields.io/badge/Türkçe-DFE0E5"></a>
-</p>
-
-<p align="center">
-    <a href="https://x.com/intent/follow?screen_name=infiniflowai" target="_blank">
-        <img src="https://img.shields.io/twitter/follow/infiniflow?logo=X&color=%20%23f5f5f5" alt="follow on X(Twitter)">
-    </a>
-    <a href="https://cloud.ragflow.io" target="_blank">
-        <img alt="Static Badge" src="https://img.shields.io/badge/Get-Started-4e6b99">
-    </a>
-    <a href="https://hub.docker.com/r/infiniflow/ragflow" target="_blank">
-        <img src="https://img.shields.io/docker/pulls/infiniflow/ragflow?label=Docker%20Pulls&color=0db7ed&logo=docker&logoColor=white&style=flat-square" alt="docker pull infiniflow/ragflow:v0.25.6">
-    </a>
-    <a href="https://github.com/infiniflow/ragflow/releases/latest">
-        <img src="https://img.shields.io/github/v/release/infiniflow/ragflow?color=blue&label=Latest%20Release" alt="Latest Release">
-    </a>
-    <a href="https://github.com/infiniflow/ragflow/blob/main/LICENSE">
-        <img height="21" src="https://img.shields.io/badge/License-Apache--2.0-ffffff?labelColor=d4eaf7&color=2e6cc4" alt="license">
-    </a>
-    <a href="https://deepwiki.com/infiniflow/ragflow">
-        <img alt="Ask DeepWiki" src="https://deepwiki.com/badge.svg">
-    </a>
-</p>
-
-<h4 align="center">
-  <a href="https://cloud.ragflow.io">Cloud</a> |
-  <a href="https://ragflow.io/docs/dev/">Document</a> |
-  <a href="https://github.com/infiniflow/ragflow/issues/12241">Roadmap</a> |
-  <a href="https://discord.gg/NjYzJD3GM3">Discord</a>
-</h4>
-
-<div align="center" style="margin-top:20px;margin-bottom:20px;">
-<img src="https://raw.githubusercontent.com/infiniflow/ragflow-docs/refs/heads/image/image/ragflow-octoverse.png" width="1200"/>
-</div>
-
-<div align="center">
-<a href="https://trendshift.io/repositories/9064" target="_blank"><img src="https://trendshift.io/api/badge/repositories/9064" alt="infiniflow%2Fragflow | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-</div>
-
-<details open>
-<summary><b>📕 目录</b></summary>
-
-- 💡 [RAGFlow 是什么？](#-RAGFlow-是什么)
-- 🎮 [快速开始](#-快速开始)
-- 📌 [近期更新](#-近期更新)
-- 🌟 [主要功能](#-主要功能)
-- 🔎 [系统架构](#-系统架构)
-- 🎬 [自主托管](#-自主托管)
-- 🔧 [系统配置](#-系统配置)
-- 🔨 [以源代码启动服务](#-以源代码启动服务)
-- 📚 [技术文档](#-技术文档)
-- 📜 [路线图](#-路线图)
-- 🏄 [贡献指南](#-贡献指南)
-- 🙌 [加入社区](#-加入社区)
-- 🤝 [商务合作](#-商务合作)
-
-</details>
-
-## 💡 RAGFlow 是什么？
-
-[RAGFlow](https://ragflow.io/) 是一款领先的开源检索增强生成（[RAG](https://ragflow.io/basics/what-is-rag)）引擎，通过融合前沿的 RAG 技术与 Agent 能力，为大型语言模型提供卓越的上下文层。它提供可适配任意规模企业的端到端 RAG 工作流，凭借融合式[上下文引擎](https://ragflow.io/basics/what-is-agent-context-engine)与预置的 Agent 模板，助力开发者以极致效率与精度将复杂数据转化为高可信、生产级的人工智能系统。
-
-## 🎮 快速开始
-
-请登录网址 [https://cloud.ragflow.io](https://cloud.ragflow.io) 体验云服务。
-
-<div align="center" style="margin-top:20px;margin-bottom:20px;">
-<img src="https://raw.githubusercontent.com/infiniflow/ragflow-docs/refs/heads/image/image/chunking.gif" width="1200"/>
-<img src="https://raw.githubusercontent.com/infiniflow/ragflow-docs/refs/heads/image/image/agentic-dark.gif" width="1200"/>
-</div>
-
-## 🔥 近期更新
-
-- 2026-04-24 支持 DeepSeek v4.
-- 2026-03-24 发布 [RAGFlow 官方 Skill](https://clawhub.ai/yingfeng/ragflow-skill) — 提供官方 Skill 以通过 OpenClaw 访问 RAGFlow 数据集。
-- 2025-12-26 支持 AI 代理的"记忆"功能。
-- 2025-11-19 支持 Gemini 3 Pro。
-- 2025-11-12 支持从 Confluence、S3、Notion、Discord、Google Drive 进行数据同步。
-- 2025-10-23 支持 MinerU 和 Docling 作为文档解析方法。
-- 2025-10-15 支持可编排的数据管道。
-- 2025-08-08 支持 OpenAI 最新的 GPT-5 系列模型。
-- 2025-08-01 支持 agentic workflow 和 MCP。
-- 2025-05-23 Agent 新增 Python/JS 代码执行器组件。
-- 2025-05-05 支持跨语言查询。
-- 2025-03-19 PDF 和 DOCX 中的图支持用多模态大模型去解析得到描述。
-- 2024-12-18 升级了 DeepDoc 的文档布局分析模型。
-- 2024-08-22 支持用 RAG 技术实现从自然语言到 SQL 语句的转换。
-
-## 🎉 关注项目
-
-⭐️ 点击右上角的 Star 关注 RAGFlow，可以获取最新发布的实时通知 !🌟
-
-<div align="center" style="margin-top:20px;margin-bottom:20px;">
-<img src="https://github.com/user-attachments/assets/18c9707e-b8aa-4caf-a154-037089c105ba" width="1200"/>
-</div>
-
-## 🌟 主要功能
-
-### 🍭 **"Quality in, quality out"**
-
-- 基于[深度文档理解](./deepdoc/README.md)，能够从各类复杂格式的非结构化数据中提取真知灼见。
-- 真正在无限上下文（token）的场景下快速完成大海捞针测试。
-
-### 🍱 **基于模板的文本切片**
-
-- 不仅仅是智能，更重要的是可控可解释。
-- 多种文本模板可供选择
-
-### 🌱 **有理有据、最大程度降低幻觉（hallucination）**
-
-- 文本切片过程可视化，支持手动调整。
-- 有理有据：答案提供关键引用的快照并支持追根溯源。
-
-### 🍔 **兼容各类异构数据源**
-
-- 支持丰富的文件类型，包括 Word 文档、PPT、excel 表格、txt 文件、图片、PDF、影印件、复印件、结构化数据、网页等。
-
-### 🛀 **全程无忧、自动化的 RAG 工作流**
-
-- 全面优化的 RAG 工作流可以支持从个人应用乃至超大型企业的各类生态系统。
-- 大语言模型 LLM 以及向量模型均支持配置。
-- 基于多路召回、融合重排序。
-- 提供易用的 API，可以轻松集成到各类企业系统。
-
-## 🔎 系统架构
-
-<div align="center" style="margin-top:20px;margin-bottom:20px;">
-<img src="https://github.com/user-attachments/assets/31b0dd6f-ca4f-445a-9457-70cb44a381b2" width="1000"/>
-</div>
-
-## 🎬 自主托管
-
-### 📝 前提条件
-
-- CPU >= 4 核
-- RAM >= 16 GB
-- Disk >= 50 GB
-- Docker >= 24.0.0 & Docker Compose >= v2.26.1
-- Python >= 3.13
-- [gVisor](https://gvisor.dev/docs/user_guide/install/): 仅在你打算使用 RAGFlow 的代码执行器（沙箱）功能时才需要安装。
-
-> [!TIP]
-> 如果你并没有在本机安装 Docker（Windows、Mac，或者 Linux）, 可以参考文档 [Install Docker Engine](https://docs.docker.com/engine/install/) 自行安装。
-
-### 🚀 启动服务器
-
-1. 确保 `vm.max_map_count` 不小于 262144：
-
-   > 如需确认 `vm.max_map_count` 的大小：
-   >
-   > ```bash
-   > $ sysctl vm.max_map_count
-   > ```
-   >
-   > 如果 `vm.max_map_count` 的值小于 262144，可以进行重置：
-   >
-   > ```bash
-   > # 这里我们设为 262144:
-   > $ sudo sysctl -w vm.max_map_count=262144
-   > ```
-   >
-   > 你的改动会在下次系统重启时被重置。如果希望做永久改动，还需要在 **/etc/sysctl.conf** 文件里把 `vm.max_map_count` 的值再相应更新一遍：
-   >
-   > ```bash
-   > vm.max_map_count=262144
-   > ```
-
-2. 克隆仓库：
-
-   ```bash
-   $ git clone https://github.com/infiniflow/ragflow.git
-   ```
-
-3. 进入 **docker** 文件夹，利用提前编译好的 Docker 镜像启动服务器：
-
-> [!CAUTION]
-> 请注意，目前官方提供的所有 Docker 镜像均基于 x86 架构构建，并不提供基于 ARM64 的 Docker 镜像。
-> 如果你的操作系统是 ARM64 架构，请参考[这篇文档](https://ragflow.io/docs/dev/build_docker_image)自行构建 Docker 镜像。
-
-   > 运行以下命令会自动下载 RAGFlow Docker 镜像 `v0.25.6`。请参考下表查看不同 Docker 发行版的描述。如需下载不同于 `v0.25.6` 的 Docker 镜像，请在运行 `docker compose` 启动服务之前先更新 **docker/.env** 文件内的 `RAGFLOW_IMAGE` 变量。
-
-   ```bash
-   $ cd ragflow/docker
-
-   # git checkout v0.25.6
-   # 可选：使用稳定版本标签（查看发布：https://github.com/infiniflow/ragflow/releases）
-   # 这一步确保代码中的 entrypoint.sh 文件与 Docker 镜像的版本保持一致。
-
-   # Use CPU for DeepDoc tasks:
-   $ docker compose -f docker-compose.yml up -d
-
-   # To use GPU to accelerate DeepDoc tasks:
-   # sed -i '1i DEVICE=gpu' .env
-   # docker compose -f docker-compose.yml up -d
-   ```
-
-   > 注意：在 `v0.22.0` 之前的版本，我们会同时提供包含 embedding 模型的镜像和不含 embedding 模型的 slim 镜像。具体如下：
-
-   | RAGFlow image tag | Image size (GB) | Has embedding models? | Stable?        |
-   |-------------------|-----------------|-----------------------|----------------|
-   | v0.21.1           | &approx;9       | ✔️                    | Stable release |
-   | v0.21.1-slim      | &approx;2       | ❌                     | Stable release |
-
-   > 从 `v0.22.0` 开始，我们只发布 slim 版本，并且不再在镜像标签后附加 **-slim** 后缀。
-
-   > [!TIP]
-   > 如果你遇到 Docker 镜像拉不下来的问题，可以在 **docker/.env** 文件内根据变量 `RAGFLOW_IMAGE` 的注释提示选择华为云或者阿里云的相应镜像。
-   >
-   > - 华为云镜像名：`swr.cn-north-4.myhuaweicloud.com/infiniflow/ragflow`
-   > - 阿里云镜像名：`registry.cn-hangzhou.aliyuncs.com/infiniflow/ragflow`
-
-4. 服务器启动成功后再次确认服务器状态：
-
-   ```bash
-   $ docker logs -f docker-ragflow-cpu-1
-   ```
-
-   _出现以下界面提示说明服务器启动成功：_
-
-   ```bash
-        ____   ___    ______ ______ __
-       / __ \ /   |  / ____// ____// /____  _      __
-      / /_/ // /| | / / __ / /_   / // __ \| | /| / /
-     / _, _// ___ |/ /_/ // __/  / // /_/ /| |/ |/ /
-    /_/ |_|/_/  |_|\____//_/    /_/ \____/ |__/|__/
-
-    * Running on all addresses (0.0.0.0)
-   ```
-
-   > 如果您在没有看到上面的提示信息出来之前，就尝试登录 RAGFlow，你的浏览器有可能会提示 `network abnormal` 或 `网络异常`。
-
-5. 在你的浏览器中输入你的服务器对应的 IP 地址并登录 RAGFlow。
-   > 上面这个例子中，您只需输入 http://IP_OF_YOUR_MACHINE 即可：未改动过配置则无需输入端口（默认的 HTTP 服务端口 80）。
-6. 在 [service_conf.yaml.template](./docker/service_conf.yaml.template) 文件的 `user_default_llm` 栏配置 LLM factory，并在 `API_KEY` 栏填写和你选择的大模型相对应的 API key。
-
-   > 详见 [llm_api_key_setup](https://ragflow.io/docs/dev/llm_api_key_setup)。
-
-   _好戏开始，接着奏乐接着舞！_
-
-## 🔧 系统配置
-
-系统配置涉及以下三份文件：
-
-- [.env](./docker/.env)：存放一些基本的系统环境变量，比如 `SVR_HTTP_PORT`、`MYSQL_PASSWORD`、`MINIO_PASSWORD` 等。
-- [service_conf.yaml.template](./docker/service_conf.yaml.template)：配置各类后台服务。
-- [docker-compose.yml](./docker/docker-compose.yml): 系统依赖该文件完成启动。
-
-请务必确保 [.env](./docker/.env) 文件中的变量设置与 [service_conf.yaml.template](./docker/service_conf.yaml.template) 文件中的配置保持一致！
-
-如果不能访问镜像站点 hub.docker.com 或者模型站点 huggingface.co，请按照 [.env](./docker/.env) 注释修改 `RAGFLOW_IMAGE` 和 `HF_ENDPOINT`。
-
-> [./docker/README](./docker/README.md) 解释了 [service_conf.yaml.template](./docker/service_conf.yaml.template) 用到的环境变量设置和服务配置。
-
-如需更新默认的 HTTP 服务端口(80), 可以在 [docker-compose.yml](./docker/docker-compose.yml) 文件中将配置 `80:80` 改为 `<YOUR_SERVING_PORT>:80`。
-
-> 所有系统配置都需要通过系统重启生效：
->
-> ```bash
-> $ docker compose -f docker-compose.yml up -d
-> ```
-
-### 把文档引擎从 Elasticsearch 切换成为 Infinity
-
-RAGFlow 默认使用 Elasticsearch 存储文本和向量数据. 如果要切换为 [Infinity](https://github.com/infiniflow/infinity/), 可以按照下面步骤进行:
-
-1. 停止所有容器运行:
-
-   ```bash
-   $ docker compose -f docker/docker-compose.yml down -v
-   ```
-   Note: `-v` 将会删除 docker 容器的 volumes，已有的数据会被清空。
-
-2. 设置 **docker/.env** 目录中的 `DOC_ENGINE` 为 `infinity`.
-
-3. 启动容器:
-
-   ```bash
-   $ docker compose -f docker-compose.yml up -d
-   ```
-
-> [!WARNING]
-> Infinity 目前官方并未正式支持在 Linux/arm64 架构下的机器上运行.
-
-## 🔧 源码编译 Docker 镜像
-
-本 Docker 镜像大小约 2 GB 左右并且依赖外部的大模型和 embedding 服务。
-
-```bash
-git clone https://github.com/infiniflow/ragflow.git
-cd ragflow/
-docker build --platform linux/amd64 -f Dockerfile -t infiniflow/ragflow:nightly .
+# ragflow-engine
+
+[English](./README.md) | **简体中文**
+
+基于 [RAGFlow](https://github.com/infiniflow/ragflow) `v0.25.6` 构建的**无头 RAG 引擎**。
+RAGFlow 在此作为中间件运行:其他平台持有自己的用户、界面和对话,通过 REST API 调用本引擎
+完成文档解析、索引和检索。
+
+**本部署没有 web UI** —— 没有 nginx、没有前端资源、没有管理后台、没有反向代理。
+对外交付物就是 Bearer 认证的 REST API。
+
+- 部署参考:[`docker/README.md`](./docker/README.md)
+- 调用方接入脚本:[`docker/engine_bootstrap.sh`](./docker/engine_bootstrap.sh)
+
+---
+
+## 目录
+
+- [架构](#架构)
+- [第一部分 —— 引擎运维](#第一部分--引擎运维)(构建、启动、接入、扩容、日志)
+- [第二部分 —— 调用引擎](#第二部分--调用引擎)(调用操作指导:端点、解析生命周期、约束、排障)
+- [与上游 RAGFlow 的关系](#与上游-ragflow-的关系)
+- [许可](#许可)
+
+## 架构
+
+```
+                        docker network: ragflow-engine
+调用方平台 ────────────────────────────────────────────┐
+(maxkb / new-api / ...)        http://ragflow-api:9380 │
+                                                       ▼
+                            ┌─────────────────────────────────┐
+                            │  ragflow-api  (瘦身镜像)         │
+                            │  · api/ragflow_server.py (PID 1)│
+                            │  · task_executor workers (WS)   │
+                            │    切块 · 向量化 · 索引          │
+                            └───────┬──────────┬──────────┬───┘
+                                    │          │          │
+             ┌──────────────────────┼──────────┼──────────┼───────────────┐
+             ▼                      ▼          ▼          ▼               ▼
+        mysql (用户、         elasticsearch redis     minio         mineru-api
+        数据集、任务、        (chunk +    (任务       (源文件、      (PDF 版面
+        进度)                 向量索引)    队列)       图片)          解析/OCR,GPU
+                                                                   可选)
 ```
 
-如果您处在代理环境下，可以传递代理参数：
+- `ragflow-api` —— [`Dockerfile.api`](./Dockerfile.api) 构建的瘦身镜像
+  (约 6.5GB,上游完整镜像 17.5GB)。携带完整 venv(含 torch)和 deepdoc ONNX
+  权重,因此同时运行 HTTP API **和**任务执行器(`--workers`,默认 1)。相对发布镜像
+  砍掉:web bundle + nginx、texlive、JDK + tika、chrome —— 老 `.doc`/`.ppt`
+  回退和网页抓取降级为警告。需要时,可在旁边用完整镜像再挂执行器容器
+  (`entrypoint.sh --disable-webserver`),Redis 消费者组会自动分配任务。
+- `mineru-api` —— 独立的 MinerU 2.6 服务([`Dockerfile.mineru`](./Dockerfile.mineru)),
+  引擎经 HTTP 访问 `http://mineru-api:8000`;GPU 可选。
+- 基础存储(MySQL、Elasticsearch、Redis、MinIO)来自共享的
+  `docker-compose-base.yml`,与上游一致。
+
+---
+
+# 第一部分 —— 引擎运维
+
+## 快速开始
 
 ```bash
-docker build --platform linux/amd64 \
-  --build-arg http_proxy=http://YOUR_PROXY:PORT \
-  --build-arg https_proxy=http://YOUR_PROXY:PORT \
-  -f Dockerfile -t infiniflow/ragflow:nightly .
+# 1. 构建(国内加 --build-arg NEED_MIRROR=1)
+docker build -f Dockerfile.api -t ragflow-api:v0.25.6 .
+docker build -f Dockerfile.mineru -t ragflow-mineru:2.6 .
+
+# 2. 启动(基础存储没起就先起;注意 --no-deps)
+cd docker
+docker compose -f docker-compose-base.yml up -d
+docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api mineru-api
+
+# 3. 接入调用方 —— 注册租户、铸 API token、复制可用的 embedding 模型,
+#    可选创建数据集
+./engine_bootstrap.sh caller@example.com 'a-password' caller --dataset caller-kb
+# -> 输出 Bearer token 和数据集 id
+
+# 4. 首次检索
+curl -s localhost:9380/api/v1/retrieval \
+  -H "Authorization: Bearer ragflow-..." \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "...", "dataset_ids": ["<dataset-id>"]}'
 ```
 
-## 🔨 以源代码启动服务
+`docker/.env` 需要 MinerU 客户端变量(`MINERU_APISERVER=http://mineru-api:8000`、
+`MINERU_BACKEND`、`MINERU_MODEL_SOURCE`),接入期间 `REGISTER_ENABLED=1`,
+接入完成后改回 0。
 
-1. 安装 `uv` 和 `pre-commit`。如已经安装，可跳过本步骤：
+## 运维速查
 
-   ```bash
-   pipx install uv pre-commit
-   export UV_INDEX=https://mirrors.aliyun.com/pypi/simple
-   ```
+```bash
+docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api   # 应用变更
+WS=2 docker compose -f docker-compose-api.yml up -d --no-deps ragflow-api   # 执行器并发
+docker logs docker-ragflow-api-1 2>&1 | grep heartbeat | tail -1       # 队列: pending/lag/current
+curl -s localhost:9380/api/v1/system/healthz                           # 依赖健康
+```
 
-2. 下载源代码并安装 Python 依赖：
+- 解析队列健康:执行器心跳里的 `pending`(积压)、`lag`(滞后)、`current`
+  (进行中任务)一眼可见摄取是否卡住。
+- 日志落在 `docker/ragflow-logs/`(API:`ragflow_logs/`,解析:`task_executor_*.log`)。
+- 解析失败不自动重试:修好原因后重新触发 `parse`,未变化的页段会复用旧结果。
+- `docker/.env` 属于单部署配置,本仓库刻意不提交;所需变量见
+  `docker-compose-api.yml` 头部注释。
+- 新租户注册依赖 `REGISTER_ENABLED=1`;调用方接入完成后改回 0 并
+  `up -d --no-deps ragflow-api`。
 
-   ```bash
-   git clone https://github.com/infiniflow/ragflow.git
-   cd ragflow/
-   uv sync --python 3.13 # install RAGFlow dependent python modules
-   uv run python3 download_deps.py
-   pre-commit install
-   ```
+---
 
-3. 通过 Docker Compose 启动依赖的服务（MinIO, Elasticsearch, Redis, and MySQL）：
+# 第二部分 —— 调用引擎
 
-   ```bash
-   docker compose -f docker/docker-compose-base.yml up -d
-   ```
+调用操作指导书。以下内容面向已运行的引擎和已铸出的 Bearer token;所有示例均已在当前
+部署(v0.25.6,API + 进程内执行器 + MinerU)上实测通过。
 
-   在 `/etc/hosts` 中添加以下代码，目的是将 **conf/service_conf.yaml** 文件中的所有 host 地址都解析为 `127.0.0.1`：
+## 1. 基本信息
 
-   ```
-   127.0.0.1       es01 infinity mysql minio redis sandbox-executor-manager
-   ```
-4. 如果无法访问 HuggingFace，可以把环境变量 `HF_ENDPOINT` 设成相应的镜像站点：
+| 项 | 值 |
+|---|---|
+| 服务地址(宿主机) | `http://<引擎主机>:9380` |
+| 服务地址(同主机容器) | `http://ragflow-api:9380`(需接入 `ragflow-engine` docker 网络) |
+| 认证方式 | 每个端点 `Authorization: Bearer <API token>`(healthz 除外) |
+| 健康检查 | `GET /api/v1/system/healthz`(免认证;500 = 依赖故障) |
+| API 前缀 | `/api/v1` |
+| 返回格式 | JSON:`{"code": <0 或错误码>, "message": "...", "data": ...}` |
 
-   ```bash
-   export HF_ENDPOINT=https://hf-mirror.com
-   ```
+一个 token = 一个租户。数据集、文档、chunk 都归属该租户,租户之间完全隔离。
+**每个调用方平台使用独立 token,不要共用。**
 
-5. 如果你的操作系统没有 jemalloc，请按照如下方式安装：
+## 2. 接入(每个调用方一次)
 
-   ```bash
-   # ubuntu
-   sudo apt-get install libjemalloc-dev
-   # centos
-   sudo yum install jemalloc
-   # mac
-   sudo brew install jemalloc
-   ```
+在引擎主机上执行(需要 jq / openssl / curl / docker,以及引擎 MySQL 容器的访问权):
 
-6. 启动后端服务：
+```bash
+./engine_bootstrap.sh <email> <password> <nickname> [--dataset <名称>]
+```
 
-   ```bash
-   source .venv/bin/activate
-   export PYTHONPATH=$(pwd)
-   bash docker/launch_backend_service.sh
-   ```
+脚本依次完成:
 
-7. 安装前端依赖：
+1. `POST /api/v1/users` 注册用户(密码 RSA 加密,与 web UI 发送方式一致;
+   "already registered" 视为成功)
+2. `POST /api/v1/auth/login` 登录拿 session
+3. `POST /api/v1/system/tokens` 铸 API token —— **这就是后续所有调用的 Bearer 凭证**
+4. 复制一份可用的 embedding 模型配置到新租户(直连 MySQL;REST 无此能力)
+5. 可选:创建数据集
 
-   ```bash
-   cd web
-   npm install
-   ```
+环境变量:`RAGFLOW_API`(默认 `http://127.0.0.1:9380`)、`EMBED_MODEL`(默认自动选
+本部署中支撑数据集最多的 embedding 模型)、`MYSQL_CONTAINER`(默认 `docker-mysql-1`)。
 
-8. 启动前端服务：
+记下输出的 `api token` 和 `dataset id`。**Token 等同于该租户的全部数据权限,请按密码
+标准保管**;遗失可重新执行脚本(会铸新 token),或让引擎管理员吊销旧的。
 
-   ```bash
-   npm run dev
-   ```
+## 3. 五分钟跑通闭环
 
-   _以下界面说明系统已经成功启动：_
+从零到检索出结果的可复制脚本(需 `jq`):
 
-   ![](https://github.com/user-attachments/assets/0daf462c-a24d-4496-a66f-92533534e187)
+```bash
+API=http://127.0.0.1:9380
 
-9. 开发完成后停止 RAGFlow 前端和后端服务：
+# --- ① 一次性接入(引擎主机上执行) ---
+cd /path/to/ragflow-engine
+out=$(RAGFLOW_API=$API bash docker/engine_bootstrap.sh \
+        my-app@corp.local 'A-Secret-Passw0rd' my-app --dataset my-app-kb)
+TOKEN=$(echo "$out" | grep 'api token' | awk '{print $NF}')   # ragflow-xxxx
+KB=$(echo "$out"   | grep '^dataset'        | awk '{print $NF}')
 
-   ```bash
-   pkill -f "ragflow_server.py|task_executor.py"
-   ```
+# --- ② 上传文档 ---
+cat > /tmp/faq.txt <<'EOF'
+报销流程:登录 OA 后在"财务中心"提交报销单,发票需为当年有效发票。
+报销审批时长一般为 3 个工作日,超过 5 个工作日请联系财务专员。
+EOF
+DOC=$(curl -s -X POST "$API/api/v1/datasets/$KB/documents" \
+  -H "Authorization: Bearer $TOKEN" -F "file=@/tmp/faq.txt" \
+  | jq -r '.data[0].id')
 
+# --- ③ 触发解析 ---
+curl -s -X POST "$API/api/v1/datasets/$KB/documents/parse" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d "{\"document_ids\": [\"$DOC\"]}"
 
-## 📚 技术文档
+# --- ④ 轮询(run=DONE 即可检索;FAIL 见排障) ---
+until [ "$(curl -s "$API/api/v1/datasets/$KB/documents?id=$DOC" \
+  -H "Authorization: Bearer $TOKEN" | jq -r '.data.docs[0].run')" = "DONE" ]; do
+  sleep 3
+done
 
-- [Quickstart](https://ragflow.io/docs/dev/)
-- [Configuration](https://ragflow.io/docs/dev/configurations)
-- [Release notes](https://ragflow.io/docs/dev/release_notes)
-- [User guides](https://ragflow.io/docs/category/user-guides)
-- [Developer guides](https://ragflow.io/docs/category/developer-guides)
-- [References](https://ragflow.io/docs/dev/category/references)
-- [FAQs](https://ragflow.io/docs/dev/faq)
+# --- ⑤ 检索 ---
+curl -s "$API/api/v1/retrieval" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d "{\"question\": \"报销要多久审批完?\", \"dataset_ids\": [\"$KB\"]}" \
+  | jq '.data.chunks[0].content'
+```
 
-## 📜 路线图
+## 4. 端点手册
 
-详见 [RAGFlow Roadmap 2026](https://github.com/infiniflow/ragflow/issues/12241) 。
+### 4.1 数据集(datasets)
 
-## 🏄 开源社区
+**创建** `POST /api/v1/datasets`
 
-- [Discord](https://discord.gg/NjYzJD3GM3)
-- [X](https://x.com/infiniflowai)
-- [GitHub Discussions](https://github.com/orgs/infiniflow/discussions)
+```json
+{
+  "name": "my-app-kb",
+  "description": "可选",
+  "embedding_model": "Qwen3-Embedding-8B___OpenAI-API@OpenAI-API-Compatible",
+  "chunk_method": "naive",
+  "parser_config": { "chunk_token_num": 512, "delimiter": "\\n!?;。;！?;" }
+}
+```
 
-## 🙌 贡献指南
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `name` | ✅ | 租户内唯一 |
+| `embedding_model` | — | 省略用租户默认模型。**创建后不可换**;一次检索的多个数据集必须同模型 |
+| `chunk_method` | — | `naive`(默认)/`book`/`laws`/`manual`/`paper`/`table`/`picture`/`one` 等 |
+| `parser_config` | — | 切块参数;`naive` 常用 `chunk_token_num`(默认 512)、`delimiter`、`auto_keywords`、`auto_questions` |
 
-RAGFlow 只有通过开源协作才能蓬勃发展。秉持这一精神,我们欢迎来自社区的各种贡献。如果您有意参与其中,请查阅我们的 [贡献者指南](https://ragflow.io/docs/dev/contributing) 。
+返回 `data.id` 即数据集 id。
 
-## 🤝 商务合作
+**其他**:列表 `GET /api/v1/datasets?page=1&page_size=30&name=...`;单个
+`GET /api/v1/datasets/<id>`;更新 `PUT /api/v1/datasets/<id>`(name / description /
+parser_config);删除 `DELETE /api/v1/datasets`,body `{"ids": ["..."]}`(连带删除
+其下文档与索引)。
 
-- [预约咨询](https://aao615odquw.feishu.cn/share/base/form/shrcnjw7QleretCLqh1nuPo1xxh)
+### 4.2 文档(documents)
 
-## 👥 加入社区
+**上传** `POST /api/v1/datasets/<dataset_id>/documents` —— multipart 字段 `file`。
+常用格式:pdf、docx、xlsx、pptx、txt、md、json、csv、图片。大小上限默认 128MB。
+返回 `data[].id` 即文档 id。
 
-扫二维码添加 RAGFlow 小助手，进 RAGFlow 交流群。
+**列表** `GET /api/v1/datasets/<dataset_id>/documents`
 
-<p align="center">
-  <img src="https://github.com/infiniflow/ragflow/assets/7248/bccf284f-46f2-4445-9809-8f1030fb7585" width=50% height=50%>
-</p>
+| 参数 | 说明 |
+|---|---|
+| `id` | 按 document_id 精确查询(可逗号分隔多个) |
+| `keywords` | 按文件名模糊过滤 |
+| `page` / `page_size` | 默认 1 / 30 |
+| `orderby` / `desc` | 默认 `create_time` 降序 |
+| `suffix` | 按后缀过滤,如 `["pdf","txt"]` |
+
+返回 `data.docs[]`,每项含 `id`、`name`、`chunk_count`、`run`(解析状态)、
+`progress`、`progress_msg`(解析日志/错误信息)、`create_date`。
+
+**单个**:`GET /api/v1/datasets/<id>/documents/<doc_id>`;**删除**:
+`DELETE /api/v1/datasets/<id>/documents`,body `{"ids": [...]}`。
+
+### 4.3 解析(异步,必读)
+
+**触发** `POST /api/v1/datasets/<dataset_id>/documents/parse`
+
+```json
+{ "document_ids": ["<doc_id>", "<doc_id>"] }
+```
+
+body 字段是 `document_ids`(不是 `id`)。返回
+`{"code":0,"data":{"success_count":N}}`。
+
+**停止** `POST /api/v1/datasets/<dataset_id>/documents/stop`,body 同上(仅 RUNNING
+状态可停;引擎会清理已写入的部分索引)。
+
+解析是异步的:任务进入 Redis 队列,由执行器消费。轮询文档列表的 `run` 字段:
+
+| run 值 | 含义 |
+|---|---|
+| `UNSTART` / `0` | 排队中 |
+| `RUNNING` / `1` | 解析中(`progress` 0~1) |
+| `CANCEL` / `2` | 已取消 |
+| `DONE` / `3` | 成功,可检索 |
+| `FAIL` / `4` | 失败,看 `progress_msg` 尾部(带 `[ERROR]` 前缀) |
+
+小文本通常秒级完成;大 PDF(走 MinerU)按页数耗时。轮询间隔 3~5 秒;FAIL 时把
+`progress_msg` 反馈给引擎管理员。
+
+### 4.4 检索(核心)
+
+**`POST /api/v1/retrieval`**
+
+```json
+{
+  "question": "报销审批要多久?",
+  "dataset_ids": ["<dataset_id>"],
+  "document_ids": ["<可选:限定在指定文档内>"],
+  "page": 1,
+  "page_size": 30,
+  "similarity_threshold": 0.2,
+  "vector_similarity_weight": 0.3,
+  "top_k": 1024,
+  "highlight": false
+}
+```
+
+| 参数 | 默认 | 说明 |
+|---|---|---|
+| `question` | 必填 | 查询文本 |
+| `dataset_ids` | 必填 | 数据集列表,**必须使用同一 embedding 模型** |
+| `document_ids` | — | 限定检索范围到指定文档 |
+| `page` / `page_size` | 1 / 30 | 对最终结果分页 |
+| `similarity_threshold` | 0.2 | 相似度阈值,低于此值不返回;调低 = 召回多 |
+| `vector_similarity_weight` | 0.3 | 向量得分权重(词面得分 = 1 − 该值);语义场景调高,精确匹配场景调低 |
+| `top_k` | 1024 | 参与排序的候选数 |
+| `highlight` | false | 是否在 `content` 中加 `<em>` 高亮 |
+| `rerank_id` | — | 重排模型 id(需租户已配置) |
+| `keyword` | false | `true` 时先用 LLM 抽取查询关键词扩写再检索(更准但更慢) |
+| `cross_languages` | — | 跨语言检索,如 `["en"]` 先把查询译成英文再检 |
+| `use_kg` / `toc_enhance` | false | GraphRAG / 目录增强,需数据集启用对应特性 |
+
+返回 `data`:
+
+```json
+{
+  "total": 5,
+  "chunks": [
+    {
+      "id": "chunk_id",
+      "content": "chunk 原文",
+      "content_ltks": "(内部字段,可忽略)",
+      "document_id": "...",
+      "dataset_id": "...",
+      "document_keyword": "来源文件名",
+      "important_keywords": ["..."],
+      "similarity": 0.83,
+      "vector_similarity": 0.91,
+      "term_similarity": 0.75,
+      "highlight": "..."
+    }
+  ],
+  "doc_aggs": { "doc_id": { "doc_name": "faq.txt", "count": 2 } }
+}
+```
+
+按 `similarity` 降序。典型 RAG 用法:取 `page_size` 条 chunk 拼进自己的 prompt。
+
+**Dify 兼容**:使用 Dify 外部知识库协议的平台改调 `POST /api/v1/dify/retrieval`
+(同样 Bearer 认证)。
+
+### 4.5 Chunks(可选,精细化管理)
+
+- 列某文档全部分块:`GET /api/v1/datasets/<id>/documents/<doc_id>/chunks?page=1&page_size=30`
+- 手工加分块(不经解析):`POST /api/v1/datasets/<id>/documents/<doc_id>/chunks`,
+  body `{"content": "...", "important_keywords": [...]}`
+- 改/删分块:`PUT` / `DELETE` 同路径带 `/<chunk_id>`
+
+手工加的 chunk 自动向量化入索引,立即可检索。
+
+## 5. 约束清单
+
+1. **一次检索的多个数据集必须用同一 embedding 模型**,否则报
+   "Datasets use different embedding models";数据集的模型创建后不可更换,要换只能重建。
+2. 上传为单文件 multipart;批量请循环或并发调用。文件上限默认 128MB。
+3. 解析失败不自动重试;修正问题后重新触发 parse 即可,未变化的页段会复用旧结果。
+4. 分页默认 `page=1, page_size=30`;检索的 `page_size` 建议不超过 200。
+5. Token 权限等同租户全部数据,按密钥管理;泄露请立即让管理员吊销。
+6. 引擎不提供对话补全能力(调用方自带 LLM);`/openai/...` 兼容端点走 session
+   认证,不属于引擎开放面。
+
+## 6. 常见问题排查
+
+| 现象 | 原因与处理 |
+|---|---|
+| `code=109` / 401 | token 错误或已吊销;检查头格式 `Bearer ragflow-...` |
+| `code=102` "You don't own the dataset" | 数据集不属于该 token 的租户,或 id 拼错 |
+| `code=102` "`dataset_ids` is required" 等 | 请求体字段名/类型不对(parse 要 `document_ids` **数组**) |
+| 解析一直 `UNSTART`/`RUNNING` 不动 | 执行器未运行或队列堆积 —— 把文档 id + 时间点交给管理员(看 API 容器日志里心跳的 `pending/lag/current`) |
+| `run=FAIL` | 读该文档 `progress_msg` 尾部:常见为文件损坏、格式不支持、embedding 服务不可达 |
+| 检索返回 0 条 | ①`run` 还没到 DONE;②`similarity_threshold` 过高;③问题与文档语言差异大(试 `cross_languages` 或调低阈值) |
+| healthz 500 | 引擎依赖(MySQL/ES/Redis/MinIO)异常,联系管理员,非调用方问题 |
+
+---
+
+## 与上游 RAGFlow 的关系
+
+Python 与前端源码**与上游 `v0.25.6` 标签逐字节一致** —— 零补丁。本仓库新增的全部
+内容是打包、部署和接入:
+
+| 新增 | 用途 |
+|---|---|
+| `Dockerfile.api`(+ dockerignore) | 瘦身 API 镜像;venv 从发布镜像抽取 |
+| `Dockerfile.mineru`(+ dockerignore) | MinerU 2.6 API 服务镜像 |
+| `docker/docker-compose-api.yml` | 分层部署编排 |
+| `docker/entrypoint_api.sh` | API 容器入口(`--workers`、`--skip-db-init`、`--enable-mcpserver` 等) |
+| `docker/engine_bootstrap.sh` | 无头调用方接入 |
+| `CLAUDE.md`、本 README、`docker/README.md` | 文档 |
+
+本仓库**有意钉死在 `v0.25.6`**:`Dockerfile.api` 从 `infiniflow/ragflow:v0.25.6`
+抽取 venv,而 Python 源码来自本检出。引入更新的上游版本时,必须同一步 bump
+`RAGFLOW_BASE_IMAGE`(以及任何完整镜像执行器的 `RAGFLOW_IMAGE`)。
+
+上游 README —— 功能介绍、web UI、全家桶部署、社区 —— 描述的是本仓库的来源产品而非
+本部署;见 [infiniflow/ragflow](https://github.com/infiniflow/ragflow) 或本仓库
+git 历史。
+
+## 许可
+
+Apache-2.0,与上游一致。见 [LICENSE](./LICENSE)。
